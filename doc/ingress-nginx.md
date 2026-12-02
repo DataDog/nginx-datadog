@@ -1,24 +1,24 @@
-# Ingress-nginx Support for Datadog
+# Ingres Nginx Support for Datadog
 
-[Ingress-nginx](https://github.com/kubernetes/ingress-nginx) is one of the [Kubernetes ingress
+[Ingress Nginx](https://github.com/kubernetes/ingress-nginx) is one of the [Kubernetes Ingress
 controller](https://kubernetes.io/docs/concepts/services-networking/ingress/) that uses Nginx as a
 reverse proxy and load balancer. In a Kubernetes cluster, external access is restricted by default
-for security reasons. An ingress controller enables traffic from the outside world to reach your
-services, based on ingress rules.
+for security reasons. An Ingress controller enables traffic from the outside world to reach your
+services, based on Ingress rules.
 
-The ingress-nginx controller is managed through [Kubernetes
+The Ingress Nginx controller is managed through [Kubernetes
 resources](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/),
 but customization of the underlying Nginx configuration is typically limited beyond its intended use
-case. However, ingress-nginx allows the addition of extra Nginx modules for extended functionality.
+case. However, Ingress Nginx allows the addition of extra Nginx modules for extended functionality.
 To take advantage of this feature with `nginx-datadog`, we provide **init containers**.
 
-## How to enable `nginx-datadog` in ingress-nginx?
+## How to Enable `nginx-datadog` In Ingress Nginx?
 
-To integrate `nginx-datadog` with ingress-nginx, you need to add one of our [init
+To integrate `nginx-datadog` with Ingress Nginx, you need to add one of our [init
 container](https://hub.docker.com/r/datadog/ingress-nginx-injection) to your pod specification and
 configure Nginx to load the `nginx-datadog` module.
 
-The following Helm values demonstrates how to inject `nginx-datadog` module into an ingress-nginx
+The following Helm values demonstrates how to inject `nginx-datadog` module into an Ingress Nginx
 controller:
 
 ```yaml
@@ -32,7 +32,7 @@ controller:
       image:
         registry: docker.io
         image: datadog/ingress-nginx-injection
-        # The tag should match the version of the ingress-nginx controller.
+        # The tag should match the version of the Ingress Nginx controller.
         # For example, this will inject the Datadog module for Ingress v1.10.0.
         # Check <https://hub.docker.com/repository/docker/datadog/ingress-nginx-injection/tags>
         # for the list of all versions supported.
@@ -40,26 +40,27 @@ controller:
         distroless: false
 ```
 
-Check [our details examples](./examples/ingress-nginx) to help you set up ingress-nginx with `nginx-datadog`.
+Check [our details examples](./examples/ingress-nginx) to help you set up Ingress Nginx with
+`nginx-datadog`.
 
-## How does it work?
+## How Does It Work?
 
 Init containers are special containers that run before the main container in a Kubernetes pod. In
 this case, the Datadog init container is responsible for copying the `nginx-datadog` module into a
-shared volume that will be accessible by the main ingress-nginx container.
+shared volume that will be accessible by the main Ingress Nginx container.
 
-When the main ingrees-nginx controller starts, the Nginx configuration must be updated with the
+When the main Ingress Nginx controller starts, the Nginx configuration must be updated with the
 `load_module` directive, allowing it to load the Datadog module seamlessly.
 
 > [!WARNING]
-> We provide a specific init container **for each ingress-nginx controller version** start with
-> `v1.10.0`. This is crucial because **each** init container must match the underlying Nginx
-> version. Be sure to choose the version of the Datadog init container matching your ingress-nginx
-> version to ensure compatibility.
+> We provide a specific init container **for each Ingress Nginx controller version**. This is
+> crucial because **each** init container must match the underlying Nginx version. Be sure to choose
+> the version of the Datadog init container matching your Ingress Nginx version to ensure
+> compatibility.
 
-## Interaction with OpenTelemetry
+## Interaction With OpenTelemetry
 
-By default, ingress-nginx includes an OpenTelemetry (OTel) module, which can be enabled via the
+By default, Ingress Nginx includes an OpenTelemetry (OTel) module, which can be enabled via the
 `enable-opentelemetry: true` setting in the [ingress-nginx
 ConfigMap](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/configmap/#enable-opentelemetry).
 However, if you are using `nginx-datadog` for tracing, we recommend **disabling** OpenTelemetry to

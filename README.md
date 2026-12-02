@@ -150,7 +150,7 @@ Options:
 
 The Nginx module will be generated at `.openresty-build/ngx_http_datadog_module.so`.
 
-### Building for Ingress Nginx using Docker
+### Building for Ingress Nginx Using Docker
 
 > [!NOTE]
 > The `build-ingress-nginx` target builds against [musl](https://www.musl-libc.org/) to guarantee
@@ -170,7 +170,7 @@ Options:
 
 The Nginx module will be generated at `.musl-build/ngx_http_datadog_module.so`.
 
-## Running tests
+## Running Tests
 
 Prerequisites:
 
