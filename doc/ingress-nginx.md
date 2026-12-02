@@ -40,7 +40,7 @@ controller:
         distroless: false
 ```
 
-Check [our details examples](./examples/ingress-nginx) to help you set up Ingress Nginx with
+Check [our details examples](../example/ingress-nginx) to help you set up Ingress Nginx with
 `nginx-datadog`.
 
 ## How Does It Work?
