@@ -1,4 +1,4 @@
-# Ingres Nginx Support for Datadog
+# Ingress Nginx Support for Datadog
 
 [Ingress Nginx](https://github.com/kubernetes/ingress-nginx) is one of the [Kubernetes Ingress
 controller](https://kubernetes.io/docs/concepts/services-networking/ingress/) that uses Nginx as a
@@ -17,6 +17,45 @@ To take advantage of this feature with `nginx-datadog`, we provide **init contai
 To integrate `nginx-datadog` with Ingress Nginx, you need to add one of our [init
 container](https://hub.docker.com/r/datadog/ingress-nginx-injection) to your pod specification and
 configure Nginx to load the `nginx-datadog` module.
+
+For full setup instructions, visit the [official documentation](https://docs.datadoghq.com/tracing/trace_collection/proxy_setup/nginx).
+
+### Kubernetes
+
+1. Identify your Ingress Nginx controller version.
+
+2. Use the corresponding version of `datadog/ingress-nginx-injection` (for example, for Ingress
+   Nginx version `v1.15.1`, use `datadog/ingress-nginx-injection:v1.15.1`).
+
+> [!WARNING] We currently support Ingress Nginx versions `v1.10.0` to `v1.15.1`, according to our
+> [compatibility guideline](../README.md#compatibility).
+
+3. Add this image as an init-container in your Ingress Nginx pod specification:
+
+```yaml
+initContainers:
+  - name: init-datadog
+    image: datadog/ingress-nginx-injection:<INGRESS_NGINX_VERSION>
+    command: ['/datadog/init_module.sh', '/opt/datadog-modules']
+    volumeMounts:
+      - name: nginx-module
+        mountPath: /opt/datadog-modules
+```
+
+4. Configure the Datadog Agent connection and load the module via a `ConfigMap`:
+
+```yaml
+kind: ConfigMap
+apiVersion: v1
+...
+data:
+  enable-opentelemetry: "false"
+  error-log-level: notice
+  main-snippet: |
+    load_module /opt/datadog-modules/ngx_http_datadog_module.so;
+```
+
+### Helm
 
 The following Helm values demonstrates how to inject `nginx-datadog` module into an Ingress Nginx
 controller:
