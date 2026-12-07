@@ -43,5 +43,5 @@ When authoring a Pull Request (PR), you must follow these rules:
 ## Pull Request Hygiene
 
 - Draft PRs are not reviewed (unless explicitly requested).
-- PRs not updated within one month of the latest review will be converted to drafts.
-- Draft PRs not updated within three months will be closed.
+- PRs not updated within two weeks of the latest review will be converted to drafts.
+- Draft PRs not updated within two months will be closed.
