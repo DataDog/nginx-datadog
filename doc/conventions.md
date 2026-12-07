@@ -14,6 +14,8 @@ The project uses C++20.
 - Avoid abbreviations, unless very common and unambiguous.
 - Avoid obvious comments.
 - Prefer clearer variable and function names over explanatory comments.
+- In comments, do not refer to previous states of the code.
+- Write short comments with simple words.
 - Keep functions small and focused (<~ 20 lines when practical).
 - When practical, place caller functions before callees, so the code can be read from top to bottom.
 
