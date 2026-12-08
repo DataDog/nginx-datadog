@@ -18,11 +18,11 @@ include:
   - local: ".gitlab/one-pipeline.locked.yml"
   # Manual, allowed-to-fail Speedlab macrobenchmarks measuring this pipeline's build.
   - project: 'DataDog/apm-reliability/speedlab'
-    ref: 'fayssal/sdk-ci-nginx-datadog'
+    ref: 'a66a5d18ef5669bbd6ec100dfac7a0d2a583734b'
     file: '.gitlab/ci-sdk-cpp-nginx.yml'
     inputs:
       stage: benchmarks
-      speedlab_ref: 'fayssal/sdk-ci-nginx-datadog'
+      speedlab_ref: 'a66a5d18ef5669bbd6ec100dfac7a0d2a583734b'
 
 variables:
   OCI_PACKAGE_NAME: datadog-apm-library-nginx
