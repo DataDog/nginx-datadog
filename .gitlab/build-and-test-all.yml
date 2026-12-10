@@ -299,7 +299,8 @@ test-nginx-all:
         NGINX_VERSION: ["1.29.6"]
         WAF: ["ON", "OFF"]
 
-# GitLab is not able to handle a matrix with more than 200 jobs, so we split the test-nginx-all job in two jobs!
+# Because GitLab cannot handle a matrix with more than 200 jobs, we split the test-nginx-all job in
+# two.
 test-nginx-all-bis:
   extends:
     - .test-all
