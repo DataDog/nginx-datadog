@@ -27,8 +27,9 @@ For full setup instructions, visit the [official documentation](https://docs.dat
 2. Use the corresponding version of `datadog/ingress-nginx-injection` (for example, for Ingress
    Nginx version `v1.15.1`, use `datadog/ingress-nginx-injection:v1.15.1`).
 
-> [!WARNING] We currently support Ingress Nginx versions `v1.10.0` to `v1.15.1`, according to our
-> [compatibility guideline](../README.md#compatibility).
+> [!WARNING]
+> We support Ingress Nginx versions `v1.10.2` to `v1.15.1`, according to our [compatibility
+> guideline](../README.md#compatibility).
 
 3. Add this image as an init-container in your Ingress Nginx pod specification:
 
@@ -72,10 +73,10 @@ controller:
         registry: docker.io
         image: datadog/ingress-nginx-injection
         # The tag should match the version of the Ingress Nginx controller.
-        # For example, this will inject the Datadog module for Ingress v1.10.0.
+        # For example, this will inject the Datadog module for Ingress v1.15.1.
         # Check <https://hub.docker.com/repository/docker/datadog/ingress-nginx-injection/tags>
         # for the list of all versions supported.
-        tag: "v1.10.0"
+        tag: "v1.15.1"
         distroless: false
 ```
 

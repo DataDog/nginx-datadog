@@ -1,8 +1,8 @@
 include:
   - local: ".gitlab/common.yml"
 
-# We split build and test all in two stages because GitLab is not able to handle dependencies graph
-# with more than 100 jobs!
+# Because GitLab cannot handle dependency graphs with more than 100 jobs, we use stages instead of
+# `needs`.
 
 .build-and-test-all:
   extends: .git-config
@@ -27,8 +27,6 @@ build-nginx-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         NGINX_VERSION:
-          - "1.25.3"
-          - "1.25.4"
           - "1.25.5"
           - "1.26.0"
           - "1.26.1"
@@ -62,6 +60,7 @@ build-nginx-all:
           - "1.30.6"
           - "1.30.7"
           - "1.30.8"
+          - "1.30.9"
           - "1.31.0"
           - "1.31.1"
           - "1.31.2"
@@ -73,6 +72,7 @@ build-nginx-all:
           - "1.31.8"
           - "1.31.9"
           - "1.31.10"
+          - "1.31.11"
         WAF: ["ON", "OFF"]
 
 build-nginx-rum-all:
@@ -83,8 +83,6 @@ build-nginx-rum-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         NGINX_VERSION:
-          - "1.25.3"
-          - "1.25.4"
           - "1.25.5"
           - "1.26.0"
           - "1.26.1"
@@ -118,6 +116,7 @@ build-nginx-rum-all:
           - "1.30.6"
           - "1.30.7"
           - "1.30.8"
+          - "1.30.9"
           - "1.31.0"
           - "1.31.1"
           - "1.31.2"
@@ -129,6 +128,7 @@ build-nginx-rum-all:
           - "1.31.8"
           - "1.31.9"
           - "1.31.10"
+          - "1.31.11"
         WAF: ["OFF"]
 
 build-ingress-nginx-all:
@@ -139,8 +139,6 @@ build-ingress-nginx-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         INGRESS_NGINX_VERSION:
-          - "1.10.0"
-          - "1.10.1"
           - "1.10.2"
           - "1.10.3"
           - "1.10.4"
@@ -191,8 +189,6 @@ build-openresty-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         RESTY_VERSION:
-          - "1.25.3.1"
-          - "1.25.3.2"
           - "1.27.1.1"
           - "1.27.1.2"
           - "1.29.2.1"
@@ -210,14 +206,6 @@ test-nginx-all:
     - .test-nginx
   parallel:
     matrix:
-      - ARCH: ["amd64", "arm64"]
-        BASE_IMAGE: ["nginx:1.25.3", "nginx:1.25.3-alpine"]
-        NGINX_VERSION: ["1.25.3"]
-        WAF: ["ON", "OFF"]
-      - ARCH: ["amd64", "arm64"]
-        BASE_IMAGE: ["nginx:1.25.4", "nginx:1.25.4-alpine"]
-        NGINX_VERSION: ["1.25.4"]
-        WAF: ["ON", "OFF"]
       - ARCH: ["amd64", "arm64"]
         BASE_IMAGE: ["nginx:1.25.5", "nginx:1.25.5-alpine"]
         NGINX_VERSION: ["1.25.5"]
@@ -311,7 +299,8 @@ test-nginx-all:
         NGINX_VERSION: ["1.29.6"]
         WAF: ["ON", "OFF"]
 
-# GitLab is not able to handle a matrix with more than 200 jobs!
+# Because GitLab cannot handle a matrix with more than 200 jobs, we split the test-nginx-all job in
+# two.
 test-nginx-all-bis:
   extends:
     - .test-all
@@ -363,6 +352,10 @@ test-nginx-all-bis:
         NGINX_VERSION: ["1.30.8"]
         WAF: ["ON", "OFF"]
       - ARCH: ["amd64", "arm64"]
+        BASE_IMAGE: ["nginx:1.30.9", "nginx:1.30.9-alpine"]
+        NGINX_VERSION: ["1.30.9"]
+        WAF: ["ON", "OFF"]
+      - ARCH: ["amd64", "arm64"]
         BASE_IMAGE: ["nginx:1.31.0", "nginx:1.31.0-alpine"]
         NGINX_VERSION: ["1.31.0"]
         WAF: ["ON", "OFF"]
@@ -406,6 +399,10 @@ test-nginx-all-bis:
         BASE_IMAGE: ["nginx:1.31.10", "nginx:1.31.10-alpine"]
         NGINX_VERSION: ["1.31.10"]
         WAF: ["ON", "OFF"]
+      - ARCH: ["amd64", "arm64"]
+        BASE_IMAGE: ["nginx:1.31.11", "nginx:1.31.11-alpine"]
+        NGINX_VERSION: ["1.31.11"]
+        WAF: ["ON", "OFF"]
 
 test-nginx-rum-all:
   extends:
@@ -413,14 +410,6 @@ test-nginx-rum-all:
     - .test-nginx-rum
   parallel:
     matrix:
-      - ARCH: ["amd64", "arm64"]
-        BASE_IMAGE: ["nginx:1.25.3"]
-        NGINX_VERSION: ["1.25.3"]
-        WAF: ["OFF"]
-      - ARCH: ["amd64", "arm64"]
-        BASE_IMAGE: ["nginx:1.25.4"]
-        NGINX_VERSION: ["1.25.4"]
-        WAF: ["OFF"]
       - ARCH: ["amd64", "arm64"]
         BASE_IMAGE: ["nginx:1.25.5"]
         NGINX_VERSION: ["1.25.5"]
@@ -554,6 +543,10 @@ test-nginx-rum-all:
         NGINX_VERSION: ["1.30.8"]
         WAF: ["OFF"]
       - ARCH: ["amd64", "arm64"]
+        BASE_IMAGE: ["nginx:1.30.9"]
+        NGINX_VERSION: ["1.30.9"]
+        WAF: ["OFF"]
+      - ARCH: ["amd64", "arm64"]
         BASE_IMAGE: ["nginx:1.31.0"]
         NGINX_VERSION: ["1.31.0"]
         WAF: ["OFF"]
@@ -597,6 +590,10 @@ test-nginx-rum-all:
         BASE_IMAGE: ["nginx:1.31.10"]
         NGINX_VERSION: ["1.31.10"]
         WAF: ["OFF"]
+      - ARCH: ["amd64", "arm64"]
+        BASE_IMAGE: ["nginx:1.31.11"]
+        NGINX_VERSION: ["1.31.11"]
+        WAF: ["OFF"]
 
 test-ingress-nginx-all:
   extends:
@@ -606,8 +603,6 @@ test-ingress-nginx-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         INGRESS_NGINX_VERSION:
-          - "1.10.0"
-          - "1.10.1"
           - "1.10.2"
           - "1.10.3"
           - "1.10.4"
@@ -658,8 +653,6 @@ test-openresty-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         RESTY_VERSION:
-          - "1.25.3.1"
-          - "1.25.3.2"
           - "1.27.1.1"
           - "1.27.1.2"
           - "1.29.2.1"
