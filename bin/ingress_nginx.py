@@ -71,8 +71,6 @@ def get_underlying_nginx_version(ingress_nginx_version: str) -> str:
         "v1.10.4": "1.25.5",
         "v1.10.3": "1.25.5",
         "v1.10.2": "1.25.5",
-        "v1.10.1": "1.25.3",
-        "v1.10.0": "1.25.3",
     }
     return mapping.get(ingress_nginx_version, "")
 

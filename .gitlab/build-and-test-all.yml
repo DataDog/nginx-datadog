@@ -136,8 +136,6 @@ build-ingress-nginx-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         INGRESS_NGINX_VERSION:
-          - "1.10.0"
-          - "1.10.1"
           - "1.10.2"
           - "1.10.3"
           - "1.10.4"
@@ -601,8 +599,6 @@ test-ingress-nginx-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         INGRESS_NGINX_VERSION:
-          - "1.10.0"
-          - "1.10.1"
           - "1.10.2"
           - "1.10.3"
           - "1.10.4"
