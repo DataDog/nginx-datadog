@@ -30,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 import tarfile
 import zipfile
@@ -45,6 +46,11 @@ GITLAB_PROJECT_ENCODED: Final[str] = quote(GITLAB_PROJECT, safe="")
 
 MODULE_NAME: Final[str] = "ngx_http_datadog_module.so"
 MODULE_DEBUG_NAME: Final[str] = MODULE_NAME + ".debug"
+
+GITHUB_REPOSITORY: Final[str] = "DataDog/nginx-datadog"
+# Throttle uploads, to avoid GitHub's rate limits
+GITHUB_UPLOAD_FILES_PER_CHUNK: Final[int] = 100
+GITHUB_UPLOAD_PAUSE_SECONDS: Final[int] = 60
 
 
 class MissingDependency(Exception):
@@ -309,28 +315,37 @@ def release_module(args: argparse.Namespace) -> int:
         run([gpg_exe, "--output", pubkey_file, "--armor", "--export"],
             check=True)
 
-        release_files = itertools.chain(
-            release_tarballs,
-            Path(work_dir).glob("*.tgz.asc"),
-            (pubkey_file, ),
-        )
-
-        command = [
-            gh_exe,
-            "release",
-            "create",
-            args.version_tag,
-            "--prerelease",
-            "--draft",
-            "--generate-notes",
-            "--verify-tag",
-            "--repo",
-            "DataDog/nginx-datadog",
-            *release_files,
+        asset_files = [
+            str(path) for path in itertools.chain(
+                release_tarballs,
+                Path(work_dir).glob("*.tgz.asc"),
+                (pubkey_file, ),
+            )
         ]
-        run(command, check=True)
+        publish_github_release(args.version_tag, asset_files)
 
     return 0
+
+
+def publish_github_release(version_tag: str, asset_files: list[str]) -> None:
+    # Sort to get each .asc right after the file it signs, to avoid bursts of small .asc uploads
+    asset_files = sorted(asset_files)
+    run([
+        gh_exe, "release", "create", version_tag, "--prerelease", "--draft",
+        "--generate-notes", "--verify-tag", "--repo", GITHUB_REPOSITORY
+    ],
+        check=True)
+    for asset_start_index in range(0, len(asset_files),
+                                   GITHUB_UPLOAD_FILES_PER_CHUNK):
+        if asset_start_index > 0:
+            time.sleep(GITHUB_UPLOAD_PAUSE_SECONDS)
+        chunk = asset_files[asset_start_index:asset_start_index +
+                            GITHUB_UPLOAD_FILES_PER_CHUNK]
+        run([
+            gh_exe, "release", "upload", version_tag, "--repo",
+            GITHUB_REPOSITORY, *chunk
+        ],
+            check=True)
 
 
 if __name__ == "__main__":
