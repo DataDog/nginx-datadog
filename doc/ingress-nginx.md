@@ -73,10 +73,10 @@ controller:
         registry: docker.io
         image: datadog/ingress-nginx-injection
         # The tag should match the version of the Ingress Nginx controller.
-        # For example, this will inject the Datadog module for Ingress v1.10.0.
+        # For example, this will inject the Datadog module for Ingress v1.15.1.
         # Check <https://hub.docker.com/repository/docker/datadog/ingress-nginx-injection/tags>
         # for the list of all versions supported.
-        tag: "v1.10.0"
+        tag: "v1.15.1"
         distroless: false
 ```
 

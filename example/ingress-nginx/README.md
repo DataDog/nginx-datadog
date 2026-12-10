@@ -112,14 +112,14 @@ spec:
     spec:
       initContainers:
         - name: init-datadog
-          image: datadog/ingress-nginx-injection:v1.10.0
+          image: datadog/ingress-nginx-injection:v1.15.1
           command: ['/datadog/init_module.sh', '/opt/datadog-modules']
           volumeMounts:
             - name: nginx-module
               mountPath: /opt/datadog-modules
       containers:
         - name: controller
-          image: registry.k8s.io/ingress-nginx/controller:v1.10.0
+          image: registry.k8s.io/ingress-nginx/controller:v1.15.1
           env:
             - ...
             - name: DD_AGENT_HOST
@@ -133,7 +133,7 @@ spec:
             - name: DD_ENV
               value: ...
             - name: DD_VERSION
-              value: v1.10.0
+              value: v1.15.1
           ...
           volumeMounts:
             - ...

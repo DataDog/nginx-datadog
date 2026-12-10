@@ -1,6 +1,9 @@
 include:
   - local: ".gitlab/common.yml"
 
+# Because GitLab cannot handle dependency graphs with more than 100 jobs, we use stages instead of
+# `needs`.
+
 .build-and-test-all:
   extends: .git-config
   rules:

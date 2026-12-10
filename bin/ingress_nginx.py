@@ -99,8 +99,6 @@ def clone_nginx(version: str, out_dir: str) -> str:
 
 def get_patch_directory(version: str, ingress_rootdir: str) -> str:
     nginx_1_25_versions = {
-        "v1.10.0",
-        "v1.10.1",
         "v1.10.2",
         "v1.10.3",
         "v1.10.4",
