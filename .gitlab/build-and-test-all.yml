@@ -1,9 +1,6 @@
 include:
   - local: ".gitlab/common.yml"
 
-# We split build and test all in two stages because GitLab is not able to handle dependencies graph
-# with more than 100 jobs!
-
 .build-and-test-all:
   extends: .git-config
   rules:
@@ -27,8 +24,6 @@ build-nginx-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         NGINX_VERSION:
-          - "1.25.3"
-          - "1.25.4"
           - "1.25.5"
           - "1.26.0"
           - "1.26.1"
@@ -85,8 +80,6 @@ build-nginx-rum-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         NGINX_VERSION:
-          - "1.25.3"
-          - "1.25.4"
           - "1.25.5"
           - "1.26.0"
           - "1.26.1"
@@ -195,8 +188,6 @@ build-openresty-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         RESTY_VERSION:
-          - "1.25.3.1"
-          - "1.25.3.2"
           - "1.27.1.1"
           - "1.27.1.2"
           - "1.29.2.1"
@@ -214,14 +205,6 @@ test-nginx-all:
     - .test-nginx
   parallel:
     matrix:
-      - ARCH: ["amd64", "arm64"]
-        BASE_IMAGE: ["nginx:1.25.3", "nginx:1.25.3-alpine"]
-        NGINX_VERSION: ["1.25.3"]
-        WAF: ["ON", "OFF"]
-      - ARCH: ["amd64", "arm64"]
-        BASE_IMAGE: ["nginx:1.25.4", "nginx:1.25.4-alpine"]
-        NGINX_VERSION: ["1.25.4"]
-        WAF: ["ON", "OFF"]
       - ARCH: ["amd64", "arm64"]
         BASE_IMAGE: ["nginx:1.25.5", "nginx:1.25.5-alpine"]
         NGINX_VERSION: ["1.25.5"]
@@ -315,7 +298,7 @@ test-nginx-all:
         NGINX_VERSION: ["1.29.6"]
         WAF: ["ON", "OFF"]
 
-# GitLab is not able to handle a matrix with more than 200 jobs!
+# GitLab is not able to handle a matrix with more than 200 jobs, so we split the test-nginx-all job in two jobs!
 test-nginx-all-bis:
   extends:
     - .test-all
@@ -425,14 +408,6 @@ test-nginx-rum-all:
     - .test-nginx-rum
   parallel:
     matrix:
-      - ARCH: ["amd64", "arm64"]
-        BASE_IMAGE: ["nginx:1.25.3"]
-        NGINX_VERSION: ["1.25.3"]
-        WAF: ["OFF"]
-      - ARCH: ["amd64", "arm64"]
-        BASE_IMAGE: ["nginx:1.25.4"]
-        NGINX_VERSION: ["1.25.4"]
-        WAF: ["OFF"]
       - ARCH: ["amd64", "arm64"]
         BASE_IMAGE: ["nginx:1.25.5"]
         NGINX_VERSION: ["1.25.5"]
@@ -678,8 +653,6 @@ test-openresty-all:
     matrix:
       - ARCH: ["amd64", "arm64"]
         RESTY_VERSION:
-          - "1.25.3.1"
-          - "1.25.3.2"
           - "1.27.1.1"
           - "1.27.1.2"
           - "1.29.2.1"
