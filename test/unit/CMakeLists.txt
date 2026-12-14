@@ -22,6 +22,7 @@ if(NGINX_DATADOG_ASM_ENABLED)
         security/ddwaf_obj.cpp
         security/json.cpp
         security/multipart.cpp
+        security/qs_iter_agg.cpp
         security/test_limiter.cpp
         security/urlencoded.cpp
         security/util.cpp

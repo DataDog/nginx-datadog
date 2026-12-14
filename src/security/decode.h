@@ -102,17 +102,21 @@ struct QueryStringIter {
   std::string_view intern_string(std::string_view sv);
 };
 
+// Chains several QueryStringIter into one.
+//
+// Invariant, restored by skip_ended():
+//
+//   std::all_of(iters.begin(), iters.begin() + cur,
+//               [](auto &it) { return it->ended(); }) &&
+//   (cur == iters.size() || !iters[cur]->ended())
 struct qs_iter_agg {
   std::vector<std::unique_ptr<QueryStringIter>> iters;
   std::size_t cur{0};
 
   void add(std::unique_ptr<QueryStringIter> iter) {
     iters.push_back(std::move(iter));
-    if (cur == iters.size()) {
-      if (iters[cur]->ended()) {
-        cur++;
-      }
-    }
+    // If we had ended, cur now points to the new iter. Skip it if empty.
+    skip_ended();
   }
 
   std::string_view cur_key() const { return iters[cur]->cur_key(); }
@@ -124,9 +128,7 @@ struct qs_iter_agg {
       iters[i]->reset();
     }
     cur = 0;
-    while (cur < iters.size() && iters[cur]->ended()) {
-      cur++;
-    }
+    skip_ended();
   }
 
   bool ended() const noexcept { return cur >= iters.size(); }
@@ -137,11 +139,16 @@ struct qs_iter_agg {
 
   qs_iter_agg &operator++() {
     iters[cur]->operator++();
+    skip_ended();
+    return *this;
+  }
+
+ private:
+  // Restores the invariant: moves cur past iters that have ended.
+  void skip_ended() noexcept {
     while (cur < iters.size() && iters[cur]->ended()) {
       cur++;
     }
-
-    return *this;
   }
 };
 }  // namespace datadog::nginx::security
