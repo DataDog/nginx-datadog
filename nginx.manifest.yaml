@@ -1,0 +1,13 @@
+_v: 1
+name: nginx
+display_name: NGINX
+description: Instruments NGINX, OpenResty, and ingress-nginx HTTP server requests, with optional App and API Protection or,
+  in RUM builds, Real User Monitoring browser SDK injection.
+packages:
+- name: ingress-nginx
+- name: nginx
+- name: openresty
+category:
+- http.server
+systems: []
+creation_date: '2021-11-09'
