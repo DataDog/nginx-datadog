@@ -78,6 +78,17 @@ it's necessary to edit the Nginx configuration:
 
 For more information, see the [Configuration documentation](doc/configuration.md).
 
+## HTTP Payload Capture (capture builds)
+
+Builds configured with `NGINX_DATADOG_CAPTURE_ENABLED=ON` can record HTTP
+requests (headers, the first 64 KiB of the request body and the reason Nginx
+rejected a request) as JSON Lines, one file per worker process. The feature is
+off in release binaries and, within a capture build, inactive until the
+`datadog_capture_rule_file` and `datadog_capture_output_dir` directives are
+configured and a rule is active.
+
+For more information, see the [Configuration documentation](doc/configuration.md).
+
 ## Building the Module
 
 If the version of Nginx you’re using is no longer supported by this repository, you can build the

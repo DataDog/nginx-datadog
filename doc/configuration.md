@@ -508,6 +508,66 @@ With this setup:
 - If Nginx is behind another proxy or a CDN, also set `gzip_proxied`: by default, Nginx does not
   compress responses to proxied requests.
 
+## HTTP Payload Capture (capture builds)
+
+Capture builds record HTTP requests as JSON Lines: request headers, the first
+64 KiB of the request body and, for requests Nginx rejects itself (413, header
+too large), the reason. The feature exists only in builds configured with
+`NGINX_DATADOG_CAPTURE_ENABLED=ON`, and it is inactive until a rule file is
+configured and a rule in it is active. Capture only observes: it never reads
+from the client, never finalizes a request and never changes a response.
+
+Records are written to one `captures-<pid>.jsonl` file per worker process in
+the output directory. Send the files to Datadog by tailing the directory with
+the Datadog Agent (a `custom_log_source` file tailing rule).
+
+### `datadog_capture_rule_file` (capture builds)
+
+- **syntax** `datadog_capture_rule_file <path>`
+- **default**: (undefined: capture is off)
+- **context**: `http`
+
+Sets the path of the capture rule file. The file is re-read at most every two
+seconds, so rule changes apply without a reload. When the file is missing or
+invalid, capture is off and Nginx logs the reason once per worker.
+
+A rule is a JSON object:
+
+```json
+{
+    "rule_id": "capture-suspicious-paths",
+    "enabled": true,
+    "expires_at": "2027-01-31T00:00:00Z",
+    "path_prefix": "/api/",
+    "status_min": 400,
+    "max_body_bytes": 65536,
+    "max_records": 1000,
+    "mask_headers": ["x-api-key"]
+}
+```
+
+- `rule_id` (required): written into every record.
+- `enabled`: set to `false` to switch capture off without removing the
+  configuration.
+- `expires_at`: the rule stops applying at this UTC time.
+- `path_prefix`: capture only requests whose path starts with this prefix
+  (case-insensitive; `/` matches everything).
+- `status_min`: capture only responses with this status code or above (0
+  captures every response).
+- `max_body_bytes`: at most this many body bytes are recorded (up to 65536).
+- `max_records`: at most this many records per rule load, per worker.
+- `mask_headers`: additional lower-case header names to mask. `authorization`,
+  `proxy-authorization`, `cookie` and `set-cookie` are always masked.
+
+### `datadog_capture_output_dir` (capture builds)
+
+- **syntax** `datadog_capture_output_dir <path>`
+- **default**: (undefined: no records are written)
+- **context**: `http`
+
+Sets the directory the per-worker `captures-<pid>.jsonl` files are written
+to. Both directives must be set for capture to produce records.
+
 ## Variables
 
 Nginx defines [variables](https://nginx.org/en/docs/varindex.html) that may appear in various

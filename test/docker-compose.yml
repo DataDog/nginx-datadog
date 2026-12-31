@@ -35,6 +35,7 @@ services:
       - seccomp=unconfined
     volumes:
       - ../:/mnt/repo/
+      - capture-output:/datadog-capture
     depends_on:
       - http
       - fastcgi
@@ -130,3 +131,6 @@ services:
     build:
       context: ./services/client
       dockerfile: ./Dockerfile
+
+volumes:
+  capture-output:

@@ -282,6 +282,11 @@ if(NGINX_DATADOG_CAPTURE_ENABLED)
     src/capture/core/rule.cpp
     src/capture/core/sha256.cpp
     src/capture/core/utf8.cpp
+    src/capture/directives.h
+    src/capture/h2_reason.cpp
+    src/capture/module_glue.cpp
+    src/capture/request_state.cpp
+    src/capture/worker_state.cpp
   )
   target_compile_definitions(ngx_http_datadog_objs PUBLIC WITH_CAPTURE)
 endif()

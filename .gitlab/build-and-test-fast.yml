@@ -54,6 +54,7 @@ lint:
   tags: ["docker-in-docker:amd64"]
   variables:
     WAF: "ON"
+    CAPTURE: "ON"
     NGINX_VERSION: "1.31.1"
     BUILD_TYPE: "Debug"
   script:
@@ -276,6 +277,35 @@ test-nginx-rum-fast:
         BASE_IMAGE: ["nginx:1.31.11"]
         NGINX_VERSION: ["1.31.11"]
         WAF: ["OFF"]
+
+build-nginx-capture-fast:
+  extends:
+    - .build-and-test-fast
+    - .build-nginx
+  parallel:
+    matrix:
+      - ARCH: ["amd64"]
+        NGINX_VERSION: ["1.30.9", "1.31.11"]
+        WAF: ["ON", "OFF"]
+        CAPTURE: "ON"
+
+test-nginx-capture-fast:
+  extends:
+    - .build-and-test-fast
+    - .test-nginx
+  needs: [build-nginx-capture-fast]
+  parallel:
+    matrix:
+      - ARCH: ["amd64"]
+        BASE_IMAGE: ["nginx:1.30.9"]
+        NGINX_VERSION: ["1.30.9"]
+        WAF: ["ON", "OFF"]
+        CAPTURE: "ON"
+      - ARCH: ["amd64"]
+        BASE_IMAGE: ["nginx:1.31.11"]
+        NGINX_VERSION: ["1.31.11"]
+        WAF: ["ON", "OFF"]
+        CAPTURE: "ON"
 
 coverage:
   extends:

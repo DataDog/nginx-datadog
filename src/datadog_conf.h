@@ -117,6 +117,14 @@ struct datadog_main_conf_t {
   // present.
   ngx_flag_t resource_renaming_always_simplified_endpoint{NGX_CONF_UNSET};
 
+#ifdef WITH_CAPTURE
+  // Set by the `datadog_capture_rule_file` directive.
+  ngx_str_t capture_rule_file{};
+
+  // Set by the `datadog_capture_output_dir` directive.
+  ngx_str_t capture_output_dir{};
+#endif
+
 #ifdef WITH_WAF
   // DD_APPSEC_ENABLED
   ngx_flag_t appsec_enabled{NGX_CONF_UNSET};
