@@ -85,6 +85,7 @@ nginx_version=$NGINX_VERSION
 build_type=${BUILD_TYPE:-Debug}
 waf=${WAF:-ON}
 rum=${RUM:-OFF}
+capture=${CAPTURE:-OFF}
 
 case "$build_dir" in
     /*) ;;
@@ -109,7 +110,8 @@ cmake -S "$container_repo" -B "$build_dir" \
     -DBUILD_TESTING=OFF \
     -DCMAKE_BUILD_TYPE="$build_type" \
     -DNGINX_DATADOG_ASM_ENABLED="$waf" \
-    -DNGINX_DATADOG_RUM_ENABLED="$rum"
+    -DNGINX_DATADOG_RUM_ENABLED="$rum" \
+    -DNGINX_DATADOG_CAPTURE_ENABLED="$capture"
 
 cmake --build "$build_dir" --target nginx_headers -j "$jobs"
 

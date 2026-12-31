@@ -10,6 +10,7 @@ MAKE_JOB_COUNT ?= $(shell nproc)
 PWD ?= $(shell pwd)
 RUM ?= OFF
 WAF ?= OFF
+CAPTURE ?= OFF
 is_true = $(filter ON TRUE true 1 YES yes,$(1))
 SANITIZER = $(if $(call is_true,$(ASAN)),asan,$(if $(call is_true,$(MSAN)),msan))
 ASAN_TEST_ARG = $(if $(call is_true,$(ASAN)),--asan --arch $(ARCH))
@@ -154,7 +155,7 @@ clean:
 build: dd-trace-cpp-deps
 	cmake -B $(BUILD_DIR) -DNGINX_VERSION=$(NGINX_VERSION) \
 		-DNGINX_SRC_DIR="$(NGINX_SRC_DIR)" \
-		-DNGINX_COVERAGE=$(COVERAGE) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DNGINX_DATADOG_ASM_ENABLED=$(WAF) -DNGINX_DATADOG_RUM_ENABLED=$(RUM) . \
+		-DNGINX_COVERAGE=$(COVERAGE) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DNGINX_DATADOG_ASM_ENABLED=$(WAF) -DNGINX_DATADOG_RUM_ENABLED=$(RUM) -DNGINX_DATADOG_CAPTURE_ENABLED=$(CAPTURE) . \
 		-DBUILD_TESTING=$(BUILD_TESTING) $(CMAKE_PCRE_OPTIONS)\
 		&& cmake --build $(BUILD_DIR) -j $(MAKE_JOB_COUNT) -v
 	chmod 755 $(BUILD_DIR)/ngx_http_datadog_module.so
@@ -181,6 +182,7 @@ else
 		$(NGINX_SRC_DIR_DOCKER_ARGS) \
 		--env WAF=$(WAF) \
 		--env RUM=$(RUM) \
+		--env CAPTURE=$(CAPTURE) \
 		--env ASAN=$(ASAN) \
 		--env MSAN=$(MSAN) \
 		--env COVERAGE=$(COVERAGE) \
@@ -198,7 +200,8 @@ build-musl-aux build-musl-cov-aux:
 		-DNGINX_VERSION="$(NGINX_VERSION)" \
 		-DNGINX_SRC_DIR="$(NGINX_SRC_DIR)" \
 		-DNGINX_DATADOG_ASM_ENABLED="$(WAF)" . \
-		-DNGINX_DATADOG_RUM_ENABLED="$(RUM)" . \
+		-DNGINX_DATADOG_RUM_ENABLED="$(RUM)" \
+		-DNGINX_DATADOG_CAPTURE_ENABLED="$(CAPTURE)" . \
 		-DNGINX_COVERAGE=$(COVERAGE) \
 		-DENABLE_ASAN="$(ASAN)" \
 		-DENABLE_MSAN="$(MSAN)" . \

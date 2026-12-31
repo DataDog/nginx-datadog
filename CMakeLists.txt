@@ -12,6 +12,7 @@ project(ngx_http_datadog_module VERSION ${NGINX_DATADOG_VERSION})
 
 option(NGINX_DATADOG_ASM_ENABLED "Build with libddwaf" ON)
 option(NGINX_DATADOG_RUM_ENABLED "Build with RUM injection" OFF)
+option(NGINX_DATADOG_CAPTURE_ENABLED "Build with HTTP payload capture" OFF)
 set(NGINX_SRC_DIR "" CACHE PATH "The path to a directory with nginx sources")
 set(NGINX_VERSION "" CACHE STRING "The nginx version")
 if (NGINX_SRC_DIR STREQUAL "" AND NGINX_VERSION STREQUAL "")
@@ -265,6 +266,24 @@ if(NGINX_DATADOG_RUM_ENABLED)
     src/rum/telemetry.cpp
   )
   target_compile_definitions(ngx_http_datadog_objs PUBLIC WITH_RUM)
+endif()
+
+if(NGINX_DATADOG_CAPTURE_ENABLED)
+  target_sources(ngx_http_datadog_objs
+    PRIVATE
+    src/capture/core/breaking_line.cpp
+    src/capture/core/filters.cpp
+    src/capture/core/json.cpp
+    src/capture/core/mask.cpp
+    src/capture/core/reason.cpp
+    src/capture/core/record.cpp
+    src/capture/core/record_v4.cpp
+    src/capture/core/rf_status.cpp
+    src/capture/core/rule.cpp
+    src/capture/core/sha256.cpp
+    src/capture/core/utf8.cpp
+  )
+  target_compile_definitions(ngx_http_datadog_objs PUBLIC WITH_CAPTURE)
 endif()
 
 if(ENABLE_FUZZERS)
