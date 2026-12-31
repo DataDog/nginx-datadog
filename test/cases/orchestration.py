@@ -998,6 +998,23 @@ END_CONF
         self.reload_nginx()
         return status, log_lines
 
+    def exec_in_nginx(self, script):
+        """Run a shell script in the nginx service container and return its
+        standard output. Used by tests that read or rewrite files inside the
+        container (e.g. the capture output directory).
+        """
+        command = docker_compose_command("exec", "-T", "--", "nginx",
+                                         "/bin/sh")
+        result = subprocess.run(command,
+                                input=script,
+                                stdout=subprocess.PIPE,
+                                stderr=self.verbose,
+                                env=child_env(),
+                                encoding="utf8",
+                                errors="replace",
+                                check=True)
+        return result.stdout
+
     def nginx_replace_file(self, file, content):
         """Replaces the contents of an arbitrary file in the nginx container."""
 

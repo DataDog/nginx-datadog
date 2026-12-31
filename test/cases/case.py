@@ -10,6 +10,18 @@ import unittest
 from . import orchestration
 
 
+def skip_if_capture_disabled(func):
+
+    @functools.wraps(func)
+    def wrapper(self, *args, **kwargs):
+        if self.capture_disabled:
+            self.skipTest(
+                "CAPTURE is disabled - capture test requires capture support")
+        return func(self, *args, **kwargs)
+
+    return wrapper
+
+
 def skip_if_waf_disabled(func):
 
     @functools.wraps(func)
@@ -45,6 +57,14 @@ class TestCase(unittest.TestCase):
                             or waf_value == "0" or waf_value == "N"
                             or waf_value == "n" or waf_value == "No"
                             or waf_value == "NO" or waf_value == "")
+        capture_value = os.environ.get("CAPTURE", "OFF")
+        cls.capture_disabled = (capture_value == "OFF"
+                                or capture_value == "FALSE"
+                                or capture_value == "0" or capture_value == "N"
+                                or capture_value == "n"
+                                or capture_value == "No"
+                                or capture_value == "NO"
+                                or capture_value == "")
         rum_value = os.environ.get("RUM", "OFF")
         cls.rum_disabled = (rum_value == "OFF" or rum_value == "FALSE"
                             or rum_value == "0" or rum_value == "N"
@@ -85,6 +105,11 @@ class TestCase(unittest.TestCase):
         if (type(self).rum_disabled and hasattr(type(self), "requires_rum")
                 and type(self).requires_rum):
             self.skipTest("RUM is disabled")
+
+        if (type(self).capture_disabled
+                and hasattr(type(self), "requires_capture")
+                and type(self).requires_capture):
+            self.skipTest("CAPTURE is disabled")
 
         if (type(self).openresty_disabled
                 and hasattr(type(self), "requires_openresty")

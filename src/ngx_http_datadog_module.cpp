@@ -32,6 +32,10 @@
 #if defined(WITH_RUM)
 #include "rum/config.h"
 #endif
+#if defined(WITH_CAPTURE)
+#include "capture/directives.h"
+#include "capture/module_glue.h"
+#endif
 #include "common/variable.h"
 #include "string_util.h"
 #include "tracing_library.h"
@@ -105,6 +109,11 @@ static auto datadog_commands =
 #ifdef WITH_RUM
                         ,
                         datadog::nginx::rum::rum_directives
+#endif
+
+#ifdef WITH_CAPTURE
+                        ,
+                        datadog::nginx::capture::capture_directives
 #endif
     );
 
@@ -222,6 +231,10 @@ static ngx_int_t datadog_master_process_post_config(
                 datadog_semver_rum_injector);
 #endif
 
+#ifdef WITH_CAPTURE
+  ngx_log_error(NGX_LOG_NOTICE, cycle->log, 0, "- http-payload-capture");
+#endif
+
   // If tracing has not so far been configured, then give it a default
   // configuration.  This means that the nginx configuration did not use the
   // `datadog` directive, and did not use any overridden directives, such as
@@ -241,6 +254,11 @@ static ngx_int_t datadog_master_process_post_config(
 
   ngx_http_next_request_body_filter = ngx_http_top_request_body_filter;
   ngx_http_top_request_body_filter = request_body_filter;
+#endif
+
+#ifdef WITH_CAPTURE
+  // Top-most: capture observes the body before the WAF does.
+  datadog::nginx::capture::install_request_body_filter();
 #endif
 
   // Forward tracer-specific environment variables to worker processes.
@@ -302,6 +320,12 @@ static ngx_int_t datadog_module_init(ngx_conf_t *cf) noexcept {
 #ifdef WITH_WAF
   if (set_handler(cf->log, core_main_config, NGX_HTTP_ACCESS_PHASE,
                   on_access) != NGX_OK) {
+    return NGX_ERROR;
+  }
+#endif
+
+#ifdef WITH_CAPTURE
+  if (datadog::nginx::capture::init(cf) != NGX_OK) {
     return NGX_ERROR;
   }
 #endif
@@ -371,6 +395,10 @@ static ngx_int_t datadog_init_worker(ngx_cycle_t *cycle) noexcept try {
   }
 #endif
 
+#ifdef WITH_CAPTURE
+  datadog::nginx::capture::init_worker(cycle);
+#endif
+
   auto maybe_tracer = TracingLibrary::make_tracer(*main_conf, logger);
   if (auto *error = maybe_tracer.if_error()) {
     ngx_log_error(NGX_LOG_ERR, cycle->log, 0,
@@ -388,6 +416,9 @@ static ngx_int_t datadog_init_worker(ngx_cycle_t *cycle) noexcept try {
 }
 
 static void datadog_exit_worker(ngx_cycle_t *cycle) noexcept {
+#ifdef WITH_CAPTURE
+  datadog::nginx::capture::exit_worker();
+#endif
   // Shut down telemetry first: sends the app-closing payload, drains in-flight
   // HTTP requests, and joins the Curl background thread. This must happen
   // before reset_global_tracer() so the thread cannot call back into telemetry

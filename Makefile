@@ -287,7 +287,7 @@ build-and-test: build-musl test
 
 .PHONY: test
 test: $(TEST_DEPENDENCY)
-	uv run --project test test/bin/run.py $(TEST_IMAGE_ARG) \
+	CAPTURE=$(CAPTURE) uv run --project test test/bin/run.py $(TEST_IMAGE_ARG) \
 		--module-path $(MUSL_BUILD_DIR)/ngx_http_datadog_module.so $(ASAN_TEST_ARG) $(MSAN_TEST_ARG) -- \
 		--verbose $(TEST_ARGS)
 
