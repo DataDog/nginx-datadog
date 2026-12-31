@@ -48,7 +48,7 @@ build-nginx-module:
 .benchmarks:
   stage: run-benchmarks
   needs: ["build-nginx-module"]
-  tags: ["runner:apm-k8s-same-cpu"]
+  tags: ["runner:apm-k8s-m7i-metal"]
   timeout: 1h
   rules:
     - if: $CI_COMMIT_REF_NAME == "master" || $CI_COMMIT_REF_NAME =~ /^release\/v/
