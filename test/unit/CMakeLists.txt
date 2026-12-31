@@ -33,6 +33,16 @@ if(NGINX_DATADOG_RUM_ENABLED)
     list(APPEND UNIT_TEST_SOURCES test_rum_config.cpp)
 endif()
 
+if(NGINX_DATADOG_CAPTURE_ENABLED)
+    list(APPEND UNIT_TEST_SOURCES
+        test_capture_breaking_line.cpp
+        test_capture_mask.cpp
+        test_capture_reason.cpp
+        test_capture_record.cpp
+        test_capture_rule.cpp
+        test_capture_sha256.cpp)
+endif()
+
 list(LENGTH UNIT_TEST_SOURCES _num_sources)
 if(_num_sources GREATER 1)
     add_executable(unit_tests ${UNIT_TEST_SOURCES})
